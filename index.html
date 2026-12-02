@@ -65,6 +65,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .row.k [data-f="cname"]{grid-area:n}.row.k [data-f="ck"]{grid-area:k}.row.k [data-f="ccr"]{grid-area:c}.row.k [data-f="cg"]{grid-area:g}.row.k .x{grid-area:x}
 .cols.k{display:none}
 }
+textarea{width:100%;min-height:70px;font:inherit;font-size:.8rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:10px}
+label.btn{display:inline-block}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -168,7 +170,13 @@ ${colHeadK}${courseRows(t.id,t.courses)}
 <div class="bar"><i data-o="bar"></i></div>
 <div class="stats"><div><span class="lbl">เรียนผ่านแล้ว</span><b data-o="earned"></b></div><div><span class="lbl">เหลืออีก</span><b data-o="left"></b></div><div><span class="lbl">คิดเกรดแล้ว</span><b data-o="gcr"></b></div></div></section>
 ${terms||'<div class="card lbl">ยังไม่มีเทอม กดปุ่มด้านล่างเพื่อเริ่มบันทึก</div>'}
-<div class="acts"><button class="btn main" data-a="addterm">+ เพิ่มเทอม</button><button class="btn warn" data-a="reset">ล้างข้อมูลทั้งหมด</button></div>`;
+<div class="acts"><button class="btn main" data-a="addterm">+ เพิ่มเทอม</button><button class="btn warn" data-a="reset">ล้างข้อมูลทั้งหมด</button></div>
+<section class="card" style="margin-top:14px"><h2>สำรองข้อมูล</h2>
+<p class="note">เก็บข้อมูลไว้เป็นไฟล์หรือข้อความ เผื่อล้างเบราว์เซอร์หรือย้ายเครื่อง การนำเข้าจะแทนที่ข้อมูลที่มีอยู่ทั้งหมด</p>
+<div class="acts"><button class="btn main" data-a="dl">ดาวน์โหลดไฟล์สำรอง</button><button class="btn" data-a="cp">คัดลอกข้อมูล</button><label class="btn">นำเข้าจากไฟล์<input type="file" accept=".json,application/json" data-f="file" hidden></label></div>
+<textarea id="bk" placeholder="หรือวางข้อมูลที่คัดลอกไว้ที่นี่ แล้วกดนำเข้าจากข้อความ" aria-label="ข้อมูลสำรอง"></textarea>
+<div class="acts"><button class="btn" data-a="imp">นำเข้าจากข้อความ</button></div>
+<p class="note" id="bkmsg"></p></section>`;
 }
 function simHTML(){
   return `<section class="card"><h2>เทอมสมมติ</h2>
@@ -211,6 +219,7 @@ function refresh(){
 function findC(t,c){const list=t==='sim'?S.sim:(S.terms.find(x=>x.id===t)||{}).courses;return list&&list.find(x=>x.id===c)}
 function onEdit(e){
   const el=e.target,f=el.dataset.f;if(!f)return;
+  if(f==='file'){if(e.type==='change'){const fl=el.files&&el.files[0];if(fl){const r=new FileReader();r.onload=()=>importText(String(r.result));r.readAsText(fl)}}return}
   if(f==='total')S.total=el.value;
   else if(f==='target')S.target=el.value;
   else if(f==='req')S.req[el.dataset.k]=el.value;
@@ -219,10 +228,31 @@ function onEdit(e){
     if(f==='cname')c.name=el.value;else if(f==='ccr')c.cr=el.value;else if(f==='cg')c.g=el.value;else if(f==='ck')c.k=el.value}
   save();refresh();
 }
+function bkMsg(t){const m=$('bkmsg');if(m)m.textContent=t}
+function backup(a){
+  const json=JSON.stringify({total:S.total,terms:S.terms,sim:S.sim,target:S.target,req:S.req});
+  if(a==='dl'){
+    try{const u=URL.createObjectURL(new Blob([json],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='grade-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);bkMsg('สั่งดาวน์โหลดแล้ว ถ้าไม่มีไฟล์ขึ้นมา ให้ใช้ปุ่ม "คัดลอกข้อมูล" แทน')}
+    catch(e){bkMsg('ดาวน์โหลดไม่ได้ ให้ใช้ปุ่ม "คัดลอกข้อมูล" แทน')}
+  }else{
+    const t=$('bk');t.value=json;t.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    bkMsg(ok?'คัดลอกแล้ว นำไปวางเก็บไว้ในโน้ตหรือแชทกับตัวเองได้':'คัดลอกอัตโนมัติไม่ได้ ข้อมูลอยู่ในช่องด้านบนแล้ว เลือกทั้งหมดแล้วคัดลอกเอง')
+  }
+}
+function importText(t){
+  try{const o=JSON.parse(t);if(!o||!Array.isArray(o.terms))throw new Error('bad');
+    S.terms=o.terms;S.sim=Array.isArray(o.sim)?o.sim:[];
+    if(o.total!=null)S.total=o.total;if(o.target!=null)S.target=o.target;
+    if(o.req&&typeof o.req==='object')S.req=Object.assign(S.req,o.req);
+    save();render();bkMsg('นำเข้าข้อมูลแล้ว');
+  }catch(e){bkMsg('ข้อมูลไม่ถูกต้อง ตรวจว่าวางครบทั้งก้อน')}
+}
 let armed=null;
 function onClick(e){
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,t=b.dataset.t,c=b.dataset.c;
+  if(a==='dl'||a==='cp'){backup(a);return}
   if(a==='tab'){S.tab=b.dataset.v;save();render();return}
   if(a==='addterm'){S.terms.push({id:uid(),name:newTermName(),courses:[newC()]})}
   else if(a==='addc'){(t==='sim'?S.sim:S.terms.find(x=>x.id===t).courses).push(newC())}
@@ -233,6 +263,7 @@ function onClick(e){
     if(a==='delterm')S.terms=S.terms.filter(x=>x.id!==t);
     else if(a==='clearsim')S.sim=[];
     else if(a==='reset'){S.terms=[];S.sim=[]}
+    else if(a==='imp'){importText($('bk').value);return}
   }
   save();render();
 }
