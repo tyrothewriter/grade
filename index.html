@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกรดของฉัน</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232a4bd7'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7Q33 20 20 33'/%3E%3Cpath d='M20 7L12 20L20 33' stroke-width='1.2'/%3E%3Cpath d='M9 20H31M9 20L6 17M9 20L6 23'/%3E%3C/g%3E%3Cpolygon points='35,20 30,17 30,23' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#edf1f5;--surface:#fff;--ink:#172033;--mute:#5b667a;--line:#d5dce6;--accent:#2a4bd7;--accent-ink:#fff;--soft:#e4eafc;--good:#137a4b;--bad:#b3261e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--surface:#171e2e;--ink:#e6eaf2;--mute:#9aa6bc;--line:#2a3449;--accent:#8aa2ff;--accent-ink:#0f1420;--soft:#232d4d;--good:#5fd49b;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--surface:#171e2e;--ink:#e6eaf2;--mute:#9aa6bc;--line:#2a3449;--accent:#8aa2ff;--accent-ink:#0f1420;--soft:#232d4d;--good:#5fd49b;--bad:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+h1{display:flex;align-items:center;gap:10px;font-size:1.25rem;margin:0 0 14px;font-weight:600}
+.logo{width:38px;height:38px;flex:none}
+h2{font-size:1rem;margin:0;font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:inherit;font-weight:500;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hero{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.big{font-size:4rem;line-height:1;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.lbl{color:var(--mute);font-size:.875rem}
+.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+.stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px}
+.stats b{display:block;font-size:1.25rem;font-weight:600}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.head .nm{flex:1;min-width:140px;font-weight:600}
+.pill{background:var(--soft);border-radius:8px;padding:2px 10px;font-size:.875rem;white-space:nowrap}
+.pill b{font-weight:700}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 70px 72px 34px;gap:6px;margin-bottom:6px}
+.row .x{padding:0;border:0;background:none;color:var(--mute);font-size:1.25rem;cursor:pointer}
+.cols{display:grid;grid-template-columns:1fr 70px 72px 34px;gap:6px;color:var(--mute);font-size:.8rem;margin-bottom:4px}
+.btn{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.warn{color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.field input{width:100px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+.res div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.res b{display:block;font-size:1.5rem;font-weight:700}
+.up{color:var(--good)}.down{color:var(--bad)}
+.note{color:var(--mute);font-size:.875rem;margin:8px 0 0}
+.tgt{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1><svg class="logo" viewBox="0 0 40 40" role="img" aria-label="โลโก้เกรดของฉัน"><rect width="40" height="40" rx="10" fill="var(--accent)"/><g fill="none" stroke="var(--accent-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7Q33 20 20 33"/><path d="M20 7L12 20L20 33" stroke-width="1.2"/><path d="M9 20H31M9 20L6 17M9 20L6 23"/></g><polygon points="35,20 30,17 30,23" fill="var(--accent-ink)"/></svg>เกรดของฉัน</h1>
+<div class="tabs" role="group" aria-label="เลือกหน้า">
+<button data-a="tab" data-v="main">ผลการเรียน</button>
+<button data-a="tab" data-v="sim">จำลองเกรด</button>
+</div>
+<div id="app"></div>
+<p class="note">ข้อมูลเก็บไว้ในเบราว์เซอร์เครื่องนี้ ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย</p>
+</main>
+<script>
+const KEY='gradeTracker.v1';
+const G={'A':4,'B+':3.5,'B':3,'C+':2.5,'C':2,'D+':1.5,'D':1,'F':0};
+const OPTS=['A','B+','B','C+','C','D+','D','F','S','U','W'];
+let S={total:130,terms:[],sim:[],target:3.5,tab:'main'};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.terms))S=Object.assign(S,o)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const $=id=>document.getElementById(id);
+const newC=()=>({id:uid(),name:'',cr:3,g:'A'});
+const newTermName=()=>{const i=S.terms.length;return 'ปี '+(Math.floor(i/2)+1)+' เทอม '+(i%2+1)};
+
+function st(cs){let p=0,g=0,e=0;for(const c of cs){const cr=+c.cr||0;if(c.g in G){p+=G[c.g]*cr;g+=cr;if(c.g!=='F')e+=cr}else if(c.g==='S')e+=cr}return{p,g,e}}
+function add(a,b){return{p:a.p+b.p,g:a.g+b.g,e:a.e+b.e}}
+const gpa=s=>s.g>0?s.p/s.g:null;
+const f2=n=>n==null?'–':n.toFixed(2);
+const all=()=>S.terms.reduce((a,t)=>add(a,st(t.courses)),{p:0,g:0,e:0});
+
+function courseRows(tid,cs){
+  return cs.map(c=>`<div class="row">
+<input data-f="cname" data-t="${tid}" data-c="${c.id}" value="${esc(c.name)}" placeholder="ชื่อวิชา" aria-label="ชื่อวิชา">
+<input type="number" inputmode="decimal" min="0" step="0.5" data-f="ccr" data-t="${tid}" data-c="${c.id}" value="${esc(c.cr)}" aria-label="หน่วยกิต">
+<select data-f="cg" data-t="${tid}" data-c="${c.id}" aria-label="เกรด">${OPTS.map(o=>`<option${o===c.g?' selected':''}>${o}</option>`).join('')}</select>
+<button class="x" data-a="delc" data-t="${tid}" data-c="${c.id}" aria-label="ลบวิชา">×</button></div>`).join('');
+}
+const colHead='<div class="cols"><span>วิชา</span><span>หน่วยกิต</span><span>เกรด</span><span></span></div>';
+
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.tab));
+  $('app').innerHTML=S.tab==='main'?mainHTML():simHTML();
+  refresh();
+}
+function mainHTML(){
+  const terms=S.terms.map(t=>`<section class="card">
+<div class="head"><input class="nm" data-f="tname" data-t="${t.id}" value="${esc(t.name)}" aria-label="ชื่อเทอม">
+<span class="pill">เกรดเทอม <b data-o="tg:${t.id}"></b></span><span class="pill">GPAX สะสม <b data-o="tx:${t.id}"></b></span></div>
+${colHead}${courseRows(t.id,t.courses)}
+<div class="acts"><button class="btn" data-a="addc" data-t="${t.id}">+ เพิ่มวิชา</button><button class="btn warn" data-a="delterm" data-t="${t.id}">ลบเทอมนี้</button></div></section>`).join('');
+  return `<section class="card">
+<div class="hero"><div><div class="lbl">GPAX</div><div class="big" data-o="gpax"></div></div>
+<div class="field"><label for="total" class="lbl">หน่วยกิตทั้งหลักสูตร</label><input id="total" type="number" inputmode="numeric" min="0" data-f="total" value="${esc(S.total)}"></div></div>
+<div class="bar"><i data-o="bar"></i></div>
+<div class="stats"><div><span class="lbl">เรียนผ่านแล้ว</span><b data-o="earned"></b></div><div><span class="lbl">เหลืออีก</span><b data-o="left"></b></div><div><span class="lbl">คิดเกรดแล้ว</span><b data-o="gcr"></b></div></div></section>
+${terms||'<div class="card lbl">ยังไม่มีเทอม กดปุ่มด้านล่างเพื่อเริ่มบันทึก</div>'}
+<div class="acts"><button class="btn main" data-a="addterm">+ เพิ่มเทอม</button><button class="btn warn" data-a="reset">ล้างข้อมูลทั้งหมด</button></div>`;
+}
+function simHTML(){
+  return `<section class="card"><h2>เทอมสมมติ</h2>
+<p class="note">ใส่วิชาและเกรดที่คาดไว้ ผลจะคำนวณรวมกับข้อมูลจริง โดยไม่แก้ข้อมูลที่บันทึกไว้</p>
+<div style="height:10px"></div>${colHead}${courseRows('sim',S.sim)}
+<div class="acts"><button class="btn" data-a="addc" data-t="sim">+ เพิ่มวิชา</button><button class="btn warn" data-a="clearsim">ล้างเทอมสมมติ</button></div></section>
+<section class="card"><h2>ผลที่ได้</h2><div class="res">
+<div><span class="lbl">เกรดเทอมสมมติ</span><b data-o="sg"></b></div>
+<div><span class="lbl">GPAX ปัจจุบัน</span><b data-o="gx0"></b></div>
+<div><span class="lbl">GPAX หลังเทอมนี้</span><b data-o="gx1"></b><span data-o="dx"></span></div>
+<div><span class="lbl">หน่วยกิตที่ผ่านรวม</span><b data-o="e1"></b><span class="lbl" data-o="l1"></span></div></div></section>
+<section class="card"><h2>อยากได้ GPAX เท่าไร</h2>
+<div class="field" style="margin-top:8px"><label for="tg" class="lbl">GPAX เป้าหมาย</label><input id="tg" type="number" inputmode="decimal" min="0" max="4" step="0.01" data-f="target" value="${esc(S.target)}"></div>
+<div class="tgt" data-o="tgt"></div>
+<p class="note">คิดจากหน่วยกิตที่คิดเกรดในเทอมสมมติด้านบน</p></section>`;
+}
+function setO(k,v,html){const e=document.querySelector('[data-o="'+k+'"]');if(e){if(html)e.innerHTML=v;else e.textContent=v}}
+function refresh(){
+  const a=all();const T=+S.total||0;
+  if(S.tab==='main'){
+    setO('gpax',f2(gpa(a)));setO('earned',a.e);setO('left',Math.max(T-a.e,0));setO('gcr',a.g);
+    const bar=document.querySelector('[data-o="bar"]');if(bar)bar.style.width=(T>0?Math.min(a.e/T*100,100):0)+'%';
+    let run={p:0,g:0,e:0};
+    for(const t of S.terms){const s=st(t.courses);run=add(run,s);setO('tg:'+t.id,f2(gpa(s)));setO('tx:'+t.id,f2(gpa(run)))}
+  }else{
+    const s=st(S.sim),b=add(a,s),g0=gpa(a),g1=gpa(b);
+    setO('sg',f2(gpa(s)));setO('gx0',f2(g0));setO('gx1',f2(g1));
+    if(g0!=null&&g1!=null){const d=g1-g0;setO('dx','<span class="'+(d>=0?'up':'down')+'">'+(d>=0?'+':'')+d.toFixed(2)+' จากตอนนี้</span>',true)}else setO('dx','');
+    setO('e1',b.e);setO('l1','เหลืออีก '+Math.max(T-b.e,0)+' หน่วยกิต');
+    const tg=+S.target;let msg;
+    if(s.g<=0)msg='เพิ่มวิชาที่คิดเกรดในเทอมสมมติก่อน แล้วจะคำนวณให้ว่าต้องได้เกรดเฉลี่ยเท่าไร';
+    else if(!(tg>0))msg='ใส่ GPAX เป้าหมาย';
+    else{const need=(tg*(a.g+s.g)-a.p)/s.g;
+      if(need>4)msg='เป้าหมายนี้ทำไม่ได้ในเทอมนี้ ต่อให้ได้ A ทุกวิชา GPAX สูงสุดคือ <b>'+((a.p+4*s.g)/(a.g+s.g)).toFixed(2)+'</b>';
+      else if(need<=0)msg='ถึงเป้าหมายแล้ว แม้เทอมนี้จะได้ F ทุกวิชา GPAX ก็ยังไม่ต่ำกว่า '+tg.toFixed(2);
+      else msg='เทอมนี้ต้องได้เกรดเฉลี่ยอย่างน้อย <b>'+need.toFixed(2)+'</b>';}
+    setO('tgt',msg,true);
+  }
+}
+function findC(t,c){const list=t==='sim'?S.sim:(S.terms.find(x=>x.id===t)||{}).courses;return list&&list.find(x=>x.id===c)}
+function onEdit(e){
+  const el=e.target,f=el.dataset.f;if(!f)return;
+  if(f==='total')S.total=el.value;
+  else if(f==='target')S.target=el.value;
+  else if(f==='tname'){const t=S.terms.find(x=>x.id===el.dataset.t);if(t)t.name=el.value}
+  else{const c=findC(el.dataset.t,el.dataset.c);if(!c)return;
+    if(f==='cname')c.name=el.value;else if(f==='ccr')c.cr=el.value;else if(f==='cg')c.g=el.value}
+  save();refresh();
+}
+let armed=null;
+function onClick(e){
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,t=b.dataset.t,c=b.dataset.c;
+  if(a==='tab'){S.tab=b.dataset.v;save();render();return}
+  if(a==='addterm'){S.terms.push({id:uid(),name:newTermName(),courses:[newC()]})}
+  else if(a==='addc'){(t==='sim'?S.sim:S.terms.find(x=>x.id===t).courses).push(newC())}
+  else if(a==='delc'){const l=t==='sim'?S.sim:S.terms.find(x=>x.id===t).courses;const i=l.findIndex(x=>x.id===c);if(i>=0)l.splice(i,1)}
+  else{
+    if(armed!==b){armed=b;const o=b.textContent;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{if(armed===b){armed=null;b.textContent=o}},3000);return}
+    armed=null;
+    if(a==='delterm')S.terms=S.terms.filter(x=>x.id!==t);
+    else if(a==='clearsim')S.sim=[];
+    else if(a==='reset'){S.terms=[];S.sim=[]}
+  }
+  save();render();
+}
+document.addEventListener('input',onEdit);
+document.addEventListener('change',onEdit);
+document.addEventListener('click',onClick);
+render();
+</script>
+</body>
+</html>
