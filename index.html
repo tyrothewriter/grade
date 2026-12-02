@@ -84,7 +84,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 const KEY='gradeTracker.v1';
 const G={'A':4,'B+':3.5,'B':3,'C+':2.5,'C':2,'D+':1.5,'D':1,'F':0};
 const OPTS=['A','B+','B','C+','C','D+','D','F','S','ACC','U','W','รอผล'];
-const CATS=[['gen','ทั่วไป',10],['core','แกน',7],['minor','โท',6],['req','บังคับ',13],['elec','เลือก',7],['reqelec','บังคับเลือก',1],['free','เลือกเสรี',2]];
+const CATS=[['gen','ทั่วไป',10],['core','แกน',7],['minor','โท',6],['req','เอก',13],['elec','เลือก',7],['reqelec','บังคับเลือก',1],['free','เลือกเสรี',2]];
 let S={total:130,terms:[],sim:[],target:3.5,tab:'main',req:Object.fromEntries(CATS.map(c=>[c[0],c[2]]))};
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.terms))S=Object.assign(S,o)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
