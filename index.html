@@ -67,6 +67,8 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 }
 textarea{width:100%;min-height:70px;font:inherit;font-size:.8rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:10px}
 label.btn{display:inline-block}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;overflow-x:auto;font-size:.8rem;margin:6px 0}
+details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -89,7 +91,8 @@ const OPTS=['A','B+','B','C+','C','D+','D','F','S','ACC','U','W','รอผล']
 const CATS=[['gen','ทั่วไป',10],['core','แกน',7],['minor','โท',6],['req','เอก',13],['elec','เลือก',7],['reqelec','บังคับเลือก',1],['free','เลือกเสรี',2]];
 let S={total:130,terms:[],sim:[],target:3.5,tab:'main',req:Object.fromEntries(CATS.map(c=>[c[0],c[2]]))};
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.terms))S=Object.assign(S,o)}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.updated=Date.now();saveLocal();if(SY){clearTimeout(syTimer);syTimer=setTimeout(syPush,1500)}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const $=id=>document.getElementById(id);
@@ -171,12 +174,16 @@ ${colHeadK}${courseRows(t.id,t.courses)}
 <div class="stats"><div><span class="lbl">เรียนผ่านแล้ว</span><b data-o="earned"></b></div><div><span class="lbl">เหลืออีก</span><b data-o="left"></b></div><div><span class="lbl">คิดเกรดแล้ว</span><b data-o="gcr"></b></div></div></section>
 ${terms||'<div class="card lbl">ยังไม่มีเทอม กดปุ่มด้านล่างเพื่อเริ่มบันทึก</div>'}
 <div class="acts"><button class="btn main" data-a="addterm">+ เพิ่มเทอม</button><button class="btn warn" data-a="reset">ล้างข้อมูลทั้งหมด</button></div>
-<section class="card" style="margin-top:14px"><h2>สำรองข้อมูล</h2>
-<p class="note">เก็บข้อมูลไว้เป็นไฟล์หรือข้อความ เผื่อล้างเบราว์เซอร์หรือย้ายเครื่อง การนำเข้าจะแทนที่ข้อมูลที่มีอยู่ทั้งหมด</p>
-<div class="acts"><button class="btn main" data-a="dl">ดาวน์โหลดไฟล์สำรอง</button><button class="btn" data-a="cp">คัดลอกข้อมูล</button><label class="btn">นำเข้าจากไฟล์<input type="file" accept=".json,application/json" data-f="file" hidden></label></div>
-<textarea id="bk" placeholder="หรือวางข้อมูลที่คัดลอกไว้ที่นี่ แล้วกดนำเข้าจากข้อความ" aria-label="ข้อมูลสำรอง"></textarea>
-<div class="acts"><button class="btn" data-a="imp">นำเข้าจากข้อความ</button></div>
-<p class="note" id="bkmsg"></p></section>`;
+<section class="card" style="margin-top:14px"><h2>ซิงก์กับครอบครัว</h2>
+<p class="note">ให้พ่อแม่ลูกเห็นและแก้ข้อมูลชุดเดียวกันทุกเครื่อง ต้องตั้งค่า Firebase ก่อน 1 ครั้ง และใช้ได้เมื่อเปิดจากลิงก์ GitHub Pages</p>
+<div class="field" style="margin-top:8px"><label for="syurl" class="lbl">ที่อยู่ฐานข้อมูล</label><input id="syurl" style="flex:1;width:auto;min-width:180px" placeholder="https://ชื่อโปรเจกต์-default-rtdb.firebaseio.com" value="${esc(SY?SY.url:'')}"></div>
+<div class="field" style="margin-top:8px"><label for="sycode" class="lbl">รหัสครอบครัว</label><input id="sycode" style="flex:1;width:auto;min-width:180px" value="${esc(SY?SY.code:'')}"><button class="btn" data-a="sygen">สุ่มรหัส</button></div>
+<div class="acts"><button class="btn main" data-a="syon">เปิดซิงก์</button><button class="btn" data-a="syoff">ปิดซิงก์</button></div>
+<p class="note" id="symsg">${esc(syText)}</p>
+<details><summary>วิธีตั้งค่า Firebase (ทำครั้งเดียว)</summary>
+<p class="note">1. เข้า console.firebase.google.com ล็อกอินด้วยบัญชี Google แล้วสร้างโปรเจกต์ใหม่ (ปิด Analytics ได้)<br>2. เมนู Build → Realtime Database → Create Database เลือกภูมิภาค Singapore และเริ่มแบบ Locked mode<br>3. แท็บ Rules วางกฎด้านล่าง แล้วกด Publish<br>4. คัดลอกที่อยู่ฐานข้อมูลที่ด้านบนของแท็บ Data มาใส่ช่องข้างบน กด "สุ่มรหัส" แล้วกด "เปิดซิงก์"<br>5. ส่งที่อยู่และรหัสให้พ่อแม่ทางแชท ให้ท่านเปิดลิงก์เว็บเดียวกัน ใส่ค่าเดียวกัน แล้วกด "เปิดซิงก์"</p>
+<pre>{"rules":{"families":{"$code":{".read":true,".write":true}}}}</pre>
+<p class="note">ใครรู้ที่อยู่และรหัสจะเปิดดูและแก้ข้อมูลได้ จึงควรส่งให้เฉพาะคนในครอบครัว เครื่องที่เปิดซิงก์ทีหลังจะดึงข้อมูลจากรหัสนั้นมาแทนข้อมูลในเครื่อง ถ้าสองเครื่องแก้พร้อมกัน ฉบับที่แก้ล่าสุดจะชนะ</p></details></section>`;
 }
 function simHTML(){
   return `<section class="card"><h2>เทอมสมมติ</h2>
@@ -219,7 +226,6 @@ function refresh(){
 function findC(t,c){const list=t==='sim'?S.sim:(S.terms.find(x=>x.id===t)||{}).courses;return list&&list.find(x=>x.id===c)}
 function onEdit(e){
   const el=e.target,f=el.dataset.f;if(!f)return;
-  if(f==='file'){if(e.type==='change'){const fl=el.files&&el.files[0];if(fl){const r=new FileReader();r.onload=()=>importText(String(r.result));r.readAsText(fl)}}return}
   if(f==='total')S.total=el.value;
   else if(f==='target')S.target=el.value;
   else if(f==='req')S.req[el.dataset.k]=el.value;
@@ -228,32 +234,49 @@ function onEdit(e){
     if(f==='cname')c.name=el.value;else if(f==='ccr')c.cr=el.value;else if(f==='cg')c.g=el.value;else if(f==='ck')c.k=el.value}
   save();refresh();
 }
-function bkMsg(t){const m=$('bkmsg');if(m)m.textContent=t}
-function backup(a){
-  const json=JSON.stringify({total:S.total,terms:S.terms,sim:S.sim,target:S.target,req:S.req});
-  if(a==='dl'){
-    try{const u=URL.createObjectURL(new Blob([json],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='grade-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);bkMsg('สั่งดาวน์โหลดแล้ว ถ้าไม่มีไฟล์ขึ้นมา ให้ใช้ปุ่ม "คัดลอกข้อมูล" แทน')}
-    catch(e){bkMsg('ดาวน์โหลดไม่ได้ ให้ใช้ปุ่ม "คัดลอกข้อมูล" แทน')}
-  }else{
-    const t=$('bk');t.value=json;t.select();
-    let ok=false;try{ok=document.execCommand('copy')}catch(e){}
-    bkMsg(ok?'คัดลอกแล้ว นำไปวางเก็บไว้ในโน้ตหรือแชทกับตัวเองได้':'คัดลอกอัตโนมัติไม่ได้ ข้อมูลอยู่ในช่องด้านบนแล้ว เลือกทั้งหมดแล้วคัดลอกเอง')
-  }
+const SK='gradeTracker.sync';
+let SY=null,syTimer=null,syBusy=false,syText='';
+try{SY=JSON.parse(localStorage.getItem(SK)||'null');if(!SY||!SY.url||!SY.code)SY=null}catch(e){SY=null}
+function syMsg(t){syText=t;const m=$('symsg');if(m)m.textContent=t}
+const tm=()=>new Date().toLocaleTimeString('th-TH');
+const syUrl=()=>SY.url+'/families/'+encodeURIComponent(SY.code)+'.json';
+const pack=()=>({total:S.total,terms:S.terms,sim:S.sim,target:S.target,req:S.req,updated:S.updated||0});
+function applyRemote(o){S.terms=Array.isArray(o.terms)?o.terms:[];S.sim=Array.isArray(o.sim)?o.sim:[];if(o.total!=null)S.total=o.total;if(o.target!=null)S.target=o.target;if(o.req&&typeof o.req==='object')S.req=Object.assign(S.req,o.req);S.updated=o.updated||0}
+const editing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
+async function syPush(){
+  if(!SY)return;
+  if(!S.updated){S.updated=Date.now();saveLocal()}
+  try{const r=await fetch(syUrl(),{method:'PUT',body:JSON.stringify(pack())});
+    syMsg(r.ok?'ซิงก์แล้ว '+tm():'ส่งข้อมูลไม่สำเร็จ ('+r.status+') ตรวจที่อยู่ฐานข้อมูลและกฎความปลอดภัย')}
+  catch(e){syMsg('เชื่อมต่อไม่ได้ ข้อมูลยังบันทึกในเครื่องนี้')}
 }
-function importText(t){
-  try{const o=JSON.parse(t);if(!o||!Array.isArray(o.terms))throw new Error('bad');
-    S.terms=o.terms;S.sim=Array.isArray(o.sim)?o.sim:[];
-    if(o.total!=null)S.total=o.total;if(o.target!=null)S.target=o.target;
-    if(o.req&&typeof o.req==='object')S.req=Object.assign(S.req,o.req);
-    save();render();bkMsg('นำเข้าข้อมูลแล้ว');
-  }catch(e){bkMsg('ข้อมูลไม่ถูกต้อง ตรวจว่าวางครบทั้งก้อน')}
+async function syPull(force){
+  if(!SY||syBusy)return;syBusy=true;
+  try{const r=await fetch(syUrl());if(!r.ok)throw new Error(r.status);const o=await r.json();
+    if(o&&(Array.isArray(o.terms)||o.updated)){
+      if(force||(o.updated||0)>(S.updated||0)){
+        if(force||!editing()){applyRemote(o);saveLocal();render();syMsg((force?'เชื่อมต่อแล้ว ':'อัปเดตจากเครื่องอื่นแล้ว ')+tm())}
+      }else if(force)syMsg('เชื่อมต่อแล้ว '+tm());
+    }else if(S.terms.length){await syPush()}
+    else syMsg('เชื่อมต่อแล้ว ยังไม่มีข้อมูลในรหัสนี้');
+  }catch(e){syMsg('เชื่อมต่อไม่ได้ ตรวจที่อยู่ฐานข้อมูลและอินเทอร์เน็ต')}
+  syBusy=false;
+}
+async function syAct(a){
+  if(a==='sygen'){const b=new Uint8Array(16);try{crypto.getRandomValues(b)}catch(e){for(let i=0;i<16;i++)b[i]=Math.random()*256}$('sycode').value=Array.from(b,x=>x.toString(36).padStart(2,'0')).join('');return}
+  if(a==='syoff'){SY=null;try{localStorage.removeItem(SK)}catch(e){}syMsg('ปิดซิงก์แล้ว ข้อมูลยังอยู่ในเครื่องนี้');render();return}
+  const url=$('syurl').value.trim().replace(/\/+$/,''),code=$('sycode').value.trim();
+  if(!/^https:\/\/[^\s\/]+$/.test(url)){syMsg('ที่อยู่ฐานข้อมูลต้องขึ้นต้นด้วย https:// และไม่มีส่วนต่อท้าย');return}
+  if(!/^[A-Za-z0-9_-]{12,}$/.test(code)){syMsg('รหัสต้องยาวอย่างน้อย 12 ตัว ใช้ได้เฉพาะ a-z A-Z 0-9 _ -');return}
+  SY={url,code};try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}
+  syMsg('กำลังเชื่อมต่อ...');await syPull(true);
 }
 let armed=null;
 function onClick(e){
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,t=b.dataset.t,c=b.dataset.c;
-  if(a==='dl'||a==='cp'){backup(a);return}
-  if(a==='tab'){S.tab=b.dataset.v;save();render();return}
+  if(a==='sygen'||a==='syon'||a==='syoff'){syAct(a);return}
+  if(a==='tab'){S.tab=b.dataset.v;saveLocal();render();return}
   if(a==='addterm'){S.terms.push({id:uid(),name:newTermName(),courses:[newC()]})}
   else if(a==='addc'){(t==='sim'?S.sim:S.terms.find(x=>x.id===t).courses).push(newC())}
   else if(a==='delc'){const l=t==='sim'?S.sim:S.terms.find(x=>x.id===t).courses;const i=l.findIndex(x=>x.id===c);if(i>=0)l.splice(i,1)}
@@ -263,7 +286,6 @@ function onClick(e){
     if(a==='delterm')S.terms=S.terms.filter(x=>x.id!==t);
     else if(a==='clearsim')S.sim=[];
     else if(a==='reset'){S.terms=[];S.sim=[]}
-    else if(a==='imp'){importText($('bk').value);return}
   }
   save();render();
 }
@@ -271,6 +293,9 @@ document.addEventListener('input',onEdit);
 document.addEventListener('change',onEdit);
 document.addEventListener('click',onClick);
 render();
+setInterval(()=>{if(SY&&!document.hidden)syPull(false)},20000);
+document.addEventListener('visibilitychange',()=>{if(SY&&!document.hidden)syPull(false)});
+if(SY)syPull(false);
 </script>
 </body>
 </html>
