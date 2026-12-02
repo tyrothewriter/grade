@@ -37,6 +37,7 @@ h2{font-size:1rem;margin:0;font-weight:600}
 input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .row{display:grid;grid-template-columns:1fr 70px 72px 34px;gap:6px;margin-bottom:6px}
+.row.k{grid-template-columns:1fr 120px 70px 72px 34px}
 .row .x{padding:0;border:0;background:none;color:var(--mute);font-size:1.25rem;cursor:pointer}
 .cols{display:grid;grid-template-columns:1fr 70px 72px 34px;gap:6px;color:var(--mute);font-size:.8rem;margin-bottom:4px}
 .btn{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
@@ -51,6 +52,19 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .up{color:var(--good)}.down{color:var(--bad)}
 .note{color:var(--mute);font-size:.875rem;margin:8px 0 0}
 .tgt{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+.cols.k{grid-template-columns:1fr 120px 70px 72px 34px}
+.crow{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.crow.t{font-weight:600}
+.crow.lbl{border-top:0;padding-bottom:2px}
+.crow input{width:56px;padding:5px 7px;text-align:center}
+.rm{text-align:right}
+.rm b{font-size:1.1rem}
+.note:empty{display:none}
+@media (max-width:560px){
+.row.k{grid-template-columns:1fr 70px 72px 34px;grid-template-areas:"n n n x" "k c g .";margin-bottom:12px}
+.row.k [data-f="cname"]{grid-area:n}.row.k [data-f="ck"]{grid-area:k}.row.k [data-f="ccr"]{grid-area:c}.row.k [data-f="cg"]{grid-area:g}.row.k .x{grid-area:x}
+.cols.k{display:none}
+}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -60,15 +74,18 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 <div class="tabs" role="group" aria-label="เลือกหน้า">
 <button data-a="tab" data-v="main">ผลการเรียน</button>
 <button data-a="tab" data-v="sim">จำลองเกรด</button>
+<button data-a="tab" data-v="check">ตรวจสอบจบ</button>
 </div>
 <div id="app"></div>
+<p class="note">ACC (เทียบโอน) และ S นับเป็นหน่วยกิตที่ผ่านแล้ว แต่ไม่คิดในเกรดเฉลี่ย ส่วน U, W และ รอผล ไม่นับทั้งหน่วยกิตและเกรด วิชาเทียบโอนให้สร้างเป็นอีกเทอมหนึ่ง แล้วเลือกเกรด ACC</p>
 <p class="note">ข้อมูลเก็บไว้ในเบราว์เซอร์เครื่องนี้ ถ้าเปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์ ข้อมูลจะหาย</p>
 </main>
 <script>
 const KEY='gradeTracker.v1';
 const G={'A':4,'B+':3.5,'B':3,'C+':2.5,'C':2,'D+':1.5,'D':1,'F':0};
-const OPTS=['A','B+','B','C+','C','D+','D','F','S','U','W'];
-let S={total:130,terms:[],sim:[],target:3.5,tab:'main'};
+const OPTS=['A','B+','B','C+','C','D+','D','F','S','ACC','U','W','รอผล'];
+const CATS=[['gen','ทั่วไป',10],['core','แกน',7],['minor','โท',6],['req','บังคับ',13],['elec','เลือก',7],['reqelec','บังคับเลือก',1],['free','เลือกเสรี',2]];
+let S={total:130,terms:[],sim:[],target:3.5,tab:'main',req:Object.fromEntries(CATS.map(c=>[c[0],c[2]]))};
 try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.terms))S=Object.assign(S,o)}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -77,31 +94,73 @@ const $=id=>document.getElementById(id);
 const newC=()=>({id:uid(),name:'',cr:3,g:'A'});
 const newTermName=()=>{const i=S.terms.length;return 'ปี '+(Math.floor(i/2)+1)+' เทอม '+(i%2+1)};
 
-function st(cs){let p=0,g=0,e=0;for(const c of cs){const cr=+c.cr||0;if(c.g in G){p+=G[c.g]*cr;g+=cr;if(c.g!=='F')e+=cr}else if(c.g==='S')e+=cr}return{p,g,e}}
+function st(cs){let p=0,g=0,e=0;for(const c of cs){const cr=+c.cr||0;if(c.g in G){p+=G[c.g]*cr;g+=cr;if(c.g!=='F')e+=cr}else if(c.g==='S'||c.g==='ACC')e+=cr}return{p,g,e}}
 function add(a,b){return{p:a.p+b.p,g:a.g+b.g,e:a.e+b.e}}
 const gpa=s=>s.g>0?s.p/s.g:null;
 const f2=n=>n==null?'–':n.toFixed(2);
 const all=()=>S.terms.reduce((a,t)=>add(a,st(t.courses)),{p:0,g:0,e:0});
 
+const catOpts=v=>'<option value="">ประเภท</option>'+CATS.map(c=>`<option value="${c[0]}"${c[0]===v?' selected':''}>${c[1]}</option>`).join('');
 function courseRows(tid,cs){
-  return cs.map(c=>`<div class="row">
+  const wk=tid!=='sim';
+  return cs.map(c=>`<div class="row${wk?' k':''}">
 <input data-f="cname" data-t="${tid}" data-c="${c.id}" value="${esc(c.name)}" placeholder="ชื่อวิชา" aria-label="ชื่อวิชา">
-<input type="number" inputmode="decimal" min="0" step="0.5" data-f="ccr" data-t="${tid}" data-c="${c.id}" value="${esc(c.cr)}" aria-label="หน่วยกิต">
+${wk?`<select data-f="ck" data-t="${tid}" data-c="${c.id}" aria-label="ประเภทวิชา">${catOpts(c.k)}</select>`:''}
+<input type="number" inputmode="decimal" min="0" step="0.5" data-f="ccr" data-t="${tid}" data-c="${c.id}" value="${esc(c.cr)}" placeholder="หน่วยกิต" aria-label="หน่วยกิต">
 <select data-f="cg" data-t="${tid}" data-c="${c.id}" aria-label="เกรด">${OPTS.map(o=>`<option${o===c.g?' selected':''}>${o}</option>`).join('')}</select>
 <button class="x" data-a="delc" data-t="${tid}" data-c="${c.id}" aria-label="ลบวิชา">×</button></div>`).join('');
 }
+const colHeadK='<div class="cols k"><span>วิชา</span><span>ประเภท</span><span>หน่วยกิต</span><span>เกรด</span><span></span></div>';
 const colHead='<div class="cols"><span>วิชา</span><span>หน่วยกิต</span><span>เกรด</span><span></span></div>';
 
+function catHTML(){
+  return `<section class="card"><h2>จำนวนวิชาตามหมวด</h2>
+<div class="crow lbl"><span>หมวด</span><span>ผ่านแล้ว / ต้องเรียน</span><span class="rm">เหลือ</span></div>
+${CATS.map(c=>`<div class="crow"><span>${c[1]}<span class="lbl" data-o="cw:${c[0]}"></span></span><span><b data-o="cp:${c[0]}"></b> / <input type="number" inputmode="numeric" min="0" data-f="req" data-k="${c[0]}" value="${esc(S.req[c[0]])}" aria-label="จำนวนวิชา${c[1]}ที่ต้องเรียน"></span><span class="rm"><b data-o="cr:${c[0]}"></b></span></div>`).join('')}
+<div class="crow t"><span>รวม</span><span><b data-o="tp"></b> / <b data-o="tn"></b></span><span class="rm"><b data-o="tr"></b></span></div>
+<p class="note" data-o="unk"></p></section>`;
+}
+function catRefresh(){
+  const pass={},wait={};let unk=0,tp=0,tn=0,tr=0;
+  for(const t of S.terms)for(const c of t.courses){
+    const ok=(c.g in G&&c.g!=='F')||c.g==='S'||c.g==='ACC';
+    if(ok){if(c.k&&c.k in S.req)pass[c.k]=(pass[c.k]||0)+1;else unk++}
+    else if(c.g==='รอผล'&&c.k)wait[c.k]=(wait[c.k]||0)+1;
+  }
+  for(const c of CATS){const k=c[0],need=+S.req[k]||0,p=pass[k]||0,r=Math.max(need-p,0);
+    setO('cp:'+k,p);setO('cr:'+k,r);setO('cw:'+k,wait[k]?' (รอผล '+wait[k]+')':'');
+    document.querySelector('[data-o="cr:'+k+'"]').classList.toggle('up',r===0&&need>0);
+    tp+=Math.min(p,need);tn+=need;tr+=r}
+  setO('tp',tp);setO('tn',tn);setO('tr',tr);setO('sp',tp);setO('sn',tn);setO('sr',tr);
+  setO('unk',unk?'มี '+unk+' วิชาที่ผ่านแล้วแต่ยังไม่ได้เลือกประเภท จึงยังไม่ถูกนับในตารางนี้':'');
+}
+function checkHTML(){
+  return `<section class="card"><h2>ตรวจสอบจบ</h2><div class="res">
+<div><span class="lbl">GPAX</span><b data-o="cx"></b></div>
+<div><span class="lbl">วิชาที่ผ่านแล้ว</span><b><span data-o="sp"></span> / <span data-o="sn"></span></b><span class="lbl">เหลืออีก <span data-o="sr"></span> วิชา</span></div>
+<div><span class="lbl">เทอมที่เกรดสูงสุด</span><b data-o="hi"></b><span class="lbl" data-o="hin"></span></div>
+<div><span class="lbl">เทอมที่เกรดต่ำสุด</span><b data-o="lo"></b><span class="lbl" data-o="lon"></span></div></div></section>
+${catHTML()}`;
+}
+function checkRefresh(){
+  catRefresh();
+  setO('cx',f2(gpa(all())));
+  let hi=null,lo=null;
+  for(const t of S.terms){const g=gpa(st(t.courses));if(g==null)continue;
+    if(!hi||g>hi.g)hi={g,n:t.name};if(!lo||g<lo.g)lo={g,n:t.name}}
+  setO('hi',hi?f2(hi.g):'–');setO('hin',hi?hi.n:'');
+  setO('lo',lo?f2(lo.g):'–');setO('lon',lo?lo.n:'');
+}
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.tab));
-  $('app').innerHTML=S.tab==='main'?mainHTML():simHTML();
+  $('app').innerHTML=S.tab==='main'?mainHTML():S.tab==='check'?checkHTML():simHTML();
   refresh();
 }
 function mainHTML(){
   const terms=S.terms.map(t=>`<section class="card">
 <div class="head"><input class="nm" data-f="tname" data-t="${t.id}" value="${esc(t.name)}" aria-label="ชื่อเทอม">
 <span class="pill">เกรดเทอม <b data-o="tg:${t.id}"></b></span><span class="pill">GPAX สะสม <b data-o="tx:${t.id}"></b></span></div>
-${colHead}${courseRows(t.id,t.courses)}
+${colHeadK}${courseRows(t.id,t.courses)}
 <div class="acts"><button class="btn" data-a="addc" data-t="${t.id}">+ เพิ่มวิชา</button><button class="btn warn" data-a="delterm" data-t="${t.id}">ลบเทอมนี้</button></div></section>`).join('');
   return `<section class="card">
 <div class="hero"><div><div class="lbl">GPAX</div><div class="big" data-o="gpax"></div></div>
@@ -134,7 +193,7 @@ function refresh(){
     const bar=document.querySelector('[data-o="bar"]');if(bar)bar.style.width=(T>0?Math.min(a.e/T*100,100):0)+'%';
     let run={p:0,g:0,e:0};
     for(const t of S.terms){const s=st(t.courses);run=add(run,s);setO('tg:'+t.id,f2(gpa(s)));setO('tx:'+t.id,f2(gpa(run)))}
-  }else{
+  }else if(S.tab==='check'){checkRefresh()}else{
     const s=st(S.sim),b=add(a,s),g0=gpa(a),g1=gpa(b);
     setO('sg',f2(gpa(s)));setO('gx0',f2(g0));setO('gx1',f2(g1));
     if(g0!=null&&g1!=null){const d=g1-g0;setO('dx','<span class="'+(d>=0?'up':'down')+'">'+(d>=0?'+':'')+d.toFixed(2)+' จากตอนนี้</span>',true)}else setO('dx','');
@@ -154,9 +213,10 @@ function onEdit(e){
   const el=e.target,f=el.dataset.f;if(!f)return;
   if(f==='total')S.total=el.value;
   else if(f==='target')S.target=el.value;
+  else if(f==='req')S.req[el.dataset.k]=el.value;
   else if(f==='tname'){const t=S.terms.find(x=>x.id===el.dataset.t);if(t)t.name=el.value}
   else{const c=findC(el.dataset.t,el.dataset.c);if(!c)return;
-    if(f==='cname')c.name=el.value;else if(f==='ccr')c.cr=el.value;else if(f==='cg')c.g=el.value}
+    if(f==='cname')c.name=el.value;else if(f==='ccr')c.cr=el.value;else if(f==='cg')c.g=el.value;else if(f==='ck')c.k=el.value}
   save();refresh();
 }
 let armed=null;
